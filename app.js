@@ -281,3 +281,63 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')openCart(false)});
  $('#clubForm').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);
    open(`https://wa.me/919310431335?text=${encodeURIComponent('Hello Cafe Uncover! I want to join the Uncover Club. Name: '+f.get('name')+', WhatsApp: '+f.get('phone'))}`,'_blank');};
 })();
+
+/* ===== V4 snow, table cart, AI concierge ===== */
+(function(){
+ // Christmas snow everywhere
+ const c=$('#snow'),x=c.getContext('2d');let W,H,flakes=[];
+ function size(){W=c.width=innerWidth;H=c.height=innerHeight;
+  flakes=Array.from({length:Math.min(170,W/7)},()=>({x:Math.random()*W,y:Math.random()*H,r:1+Math.random()*3.2,s:.5+Math.random()*1.6,ph:Math.random()*6.28}));}
+ size();addEventListener('resize',size);
+ (function snow(t){requestAnimationFrame(snow);x.clearRect(0,0,W,H);x.fillStyle='rgba(255,255,255,.9)';
+  flakes.forEach(f=>{f.y+=f.s;f.x+=Math.sin(t/900+f.ph)*.6;if(f.y>H+6){f.y=-6;f.x=Math.random()*W;}
+   x.beginPath();x.arc(f.x,f.y,f.r,0,6.29);x.fill();});})(0);
+ // auto-allotted table number
+ let tno=localStorage.getItem('uncover-table');
+ if(!tno){tno='T-'+String(3+Math.floor(Math.random()*18)).padStart(2,'0');localStorage.setItem('uncover-table',tno);}
+ $('#tableNo').textContent='Table '+tno;
+ const imgFor=name=>{const n=name.toLowerCase();
+  if(n.includes('pizza')||n.includes('margherita'))return'assets/margherita.jpg';
+  if(n.includes('pasta')||n.includes('mac'))return'assets/pizza-pasta.jpg';
+  if(n.includes('chicken')||n.includes('mutton')||n.includes('biryani')||n.includes('dal')||n.includes('saag'))return'assets/thali.jpg';
+  if(n.includes('shake')||n.includes('coffee')||n.includes('tea')||n.includes('smoothie')||n.includes('brownie'))return'assets/food-spread.jpg';
+  if(n.includes('croissant')||n.includes('toast'))return'assets/chef.jpg';
+  return'assets/table.jpg';};
+ window.renderTablePlates=function(){
+  const box=$('#tablePlates'); if(!box)return;
+  if(!cart.size){box.innerHTML='<p class="table-empty">Empty table — add a dish and watch it land here</p>';return;}
+  box.innerHTML=[...cart.entries()].map(([name,it])=>`<div class="table-plate"><img src="${imgFor(name)}" alt="${name}"><small>${name}${it.qty>1?' ×'+it.qty:''}</small></div>`).join('');
+ };
+ const origRender=cartRender;
+ cartRender=function(){origRender();renderTablePlates();};
+ renderTablePlates();
+ // order message includes table number
+ const orderBtn=$('#cartOrder');
+ orderBtn.onclick=()=>{
+  if(!cart.size){toast('Your table is empty — add a dish first 🍕');return;}
+  let total=0;const lines=[...cart.entries()].map(([n,it])=>{total+=it.price*it.qty;return `• ${n} × ${it.qty} — ${inr(it.price*it.qty)}`});
+  const msg=`Hello Cafe Uncover! Order for Table ${tno}:%0A${encodeURIComponent(lines.join('\n'))}%0ATotal: ${inr(total)}%0A(Name / branch:)`;
+  open(`https://wa.me/919310431335?text=${msg}`,'_blank');};
+ // branch pins jump to chooser
+ document.addEventListener('click',e=>{const pin=e.target.closest('[data-branch-jump]');if(!pin)return;
+  const tabs=$$('#branchTabs button, .branch-tabs button'); if(tabs[+pin.dataset.branchJump])tabs[+pin.dataset.branchJump].click();
+  document.getElementById('branches').scrollIntoView({behavior:'smooth'});});
+ // AI concierge (on-device recommendations from the real menu)
+ const panel=$('#aiPanel');
+ $('#aiBtn').onclick=()=>panel.classList.toggle('open');
+ $('#aiClose').onclick=()=>panel.classList.remove('open');
+ $('#aiForm').onsubmit=e=>{e.preventDefault();const q=$('#aiInput').value.toLowerCase();if(!q)return;
+  let pool=M.slice();
+  if(/veg|paneer|no meat/.test(q)&&!/non/.test(q))pool=pool.filter(m=>m[3]);
+  if(/spicy|chilli|hot/.test(q))pool=pool.filter(m=>/chilli|spicy|peri|kadai|chettinad|gochujang|dragon/i.test(m[1]+m[4]));
+  if(/date|romantic|two/.test(q))pool=pool.filter(m=>/pasta|pizza|shake|dimsum|momo/i.test(m[1]));
+  if(/kid|family|pizza/.test(q))pool=pool.filter(m=>/pizza|mac|shake|nachos|slider/i.test(m[1]));
+  if(/coffee|work|cafe/.test(q))pool=pool.filter(m=>/coffee|shake|tea|croissant|toast/i.test(m[1]));
+  if(/budget|cheap|under/.test(q)){const b=+(q.match(/\d+/)||[1200])[0];pool=pool.filter(m=>m[2]<=b);}
+  if(pool.length<3)pool=M.filter(m=>/signature|favourite|known/i.test(m[4])||m[2]<750);
+  const picks=pool.sort(()=>Math.random()-.5).slice(0,3);
+  $('#aiLog').innerHTML=`<p>For “${q}”, I'd put this on Table ${tno}:</p>`+picks.map(m=>
+   `<div class="ai-rec"><span><b>${m[1]}</b><br><small>${m[4]} · ₹${m[2]}</small></span><button class="add-btn" data-add="${m[1]}|${m[2]}">Add +</button></div>`).join('')
+   +`<p>Total if you add all three: <b>${inr(picks.reduce((s,m)=>s+m[2],0))}</b></p>`;
+  $('#aiInput').value='';};
+})();

@@ -194,3 +194,48 @@ body{background:var(--cobalt)}
 #carousels{display:block}
 .cat-rail{scrollbar-width:none}.cat-rail::-webkit-scrollbar{display:none}
 .menu-cats{overflow-x:auto;flex-wrap:nowrap;padding-bottom:.5rem}
+
+/* ===== V4 dark VR + snow + table cart + AI ===== */
+:root{color-scheme:dark}
+body{background:#070a18!important;color:#fff8eb}
+#snow{position:fixed;inset:0;z-index:130;pointer-events:none}
+.nav{background:rgba(7,10,24,.92)!important}
+.welcome,.menu-teaser,.about-page,.account-page,.find-us,.branches,.signatures,.gallery,.reserve,.favourites,.cat-block{background:#0b1026!important}
+.section.menu,.section.spaces,.occasions,.story{background:#070a18!important}
+.cart-drawer{background:#0e1330;color:#fff8eb}
+.cart-item{background:#171e42;border-color:#2a3468;color:#fff8eb}
+.table-top{position:relative;background:radial-gradient(ellipse at 50% 42%,#8a5a33,#5d3a1e 62%,#3c2412);border:10px solid #2a180b;border-radius:50%;aspect-ratio:1.55;display:grid;place-items:center;margin:.6rem 0 1.1rem;box-shadow:inset 0 0 60px rgba(0,0,0,.65),0 24px 50px rgba(0,0,0,.5);overflow:hidden}
+.table-no{position:absolute;top:9%;left:50%;transform:translateX(-50%) rotate(-2deg);background:#f7e7a1;color:#231303;font-weight:900;border-radius:8px;padding:.28rem .8rem;box-shadow:0 8px 20px rgba(0,0,0,.45);z-index:3}
+.table-plates{display:flex;flex-wrap:wrap;gap:.55rem;justify-content:center;align-content:center;padding:2.6rem 1.4rem 1rem;max-width:92%}
+.table-plate{width:74px;text-align:center;animation:land .55s cubic-bezier(.2,1.5,.4,1)}
+.table-plate img{width:66px;height:66px;object-fit:cover;border-radius:50%;border:5px solid #fff8eb;box-shadow:0 14px 28px rgba(0,0,0,.55)}
+.table-plate small{display:block;font-size:.58rem;font-weight:900;color:#fff8eb;text-shadow:0 2px 8px #000;line-height:1.15}
+.table-empty{color:#ffe9bd;font-weight:800;text-align:center}
+.reels,.roadmap{background:#070a18;color:#fff8eb;padding:7rem 6vw}
+.reels h2,.roadmap h2{font-family:Fraunces,serif;font-weight:900;font-size:clamp(3rem,8vw,6.5rem);margin:.3rem 0 2.4rem}
+.reels em,.roadmap em{color:#f7e7a1;font-style:italic}
+.reel-rail{display:flex;gap:1.1rem;overflow-x:auto;padding-bottom:1rem;scrollbar-width:none}
+.reel{flex:0 0 min(250px,68vw);aspect-ratio:9/16;border-radius:28px;overflow:hidden;position:relative;margin:0;box-shadow:0 30px 70px rgba(0,0,0,.55)}
+.reel img{width:100%;height:100%;object-fit:cover;animation:kenburns 9s ease-in-out infinite alternate}
+@keyframes kenburns{from{transform:scale(1) translateY(0)}to{transform:scale(1.22) translateY(-3%)}}
+.reel span{position:absolute;top:44%;left:50%;transform:translate(-50%,-50%);width:58px;height:58px;border-radius:50%;background:rgba(255,248,235,.92);color:#111;display:grid;place-items:center;font-size:1.3rem}
+.reel figcaption{position:absolute;left:1rem;right:1rem;bottom:1rem;font-weight:900;text-shadow:0 2px 14px #000}
+.reel-note{color:#cbbfa9;font-weight:600}
+.road-scene{position:relative;height:420px;border-radius:34px;overflow:hidden;background:linear-gradient(180deg,#101a3f,#0a2e22 70%);perspective:600px}
+.road{position:absolute;left:50%;bottom:-10%;width:46%;height:125%;transform:translateX(-50%) rotateX(58deg);transform-origin:bottom;background:repeating-linear-gradient(180deg,#222 0 46px,#2c2c2c 46px 92px);border-left:8px solid #f7e7a1;border-right:8px solid #f7e7a1}
+.road:after{content:"";position:absolute;left:50%;top:0;bottom:0;width:8px;transform:translateX(-50%);background:repeating-linear-gradient(180deg,#fff 0 34px,transparent 34px 68px);animation:roadmove .7s linear infinite}
+@keyframes roadmove{to{background-position-y:68px}}
+.pin{position:absolute;z-index:3;background:#fff8eb;color:#111;border:0;border-radius:18px;padding:.8rem 1rem;font-weight:900;cursor:pointer;box-shadow:0 18px 40px rgba(0,0,0,.5);animation:floaty 4s ease-in-out infinite}
+.pin small{color:#b3541e}.p-sec12{left:8%;bottom:16%}.p-sec13{right:10%;bottom:38%;animation-delay:1s}.p-ave{left:16%;top:12%;animation-delay:2s}
+.car{position:absolute;left:50%;bottom:7%;transform:translateX(-50%);font-size:3.4rem;z-index:2;animation:carbob .8s ease-in-out infinite}
+@keyframes carbob{50%{transform:translateX(-50%) translateY(-6px)}}
+#aiBtn{position:fixed;right:1.1rem;bottom:6.2rem;z-index:180;background:linear-gradient(135deg,#f2c14e,#e88ca0);color:#231303;border:0;border-radius:999px;padding:.95rem 1.35rem;font-weight:900;cursor:pointer;box-shadow:0 20px 50px rgba(0,0,0,.5)}
+.ai-panel{position:fixed;right:1.1rem;bottom:10.4rem;z-index:185;width:min(390px,92vw);background:#0e1330;color:#fff8eb;border:1px solid #2a3468;border-radius:26px;padding:1.1rem;box-shadow:0 34px 90px rgba(0,0,0,.65);display:none}
+.ai-panel.open{display:block;animation:land .4s cubic-bezier(.2,1.4,.4,1)}
+.ai-head{display:flex;justify-content:space-between;align-items:center}
+.ai-head button{background:none;border:0;color:#fff;font-size:1.6rem;cursor:pointer}
+.ai-log{max-height:300px;overflow:auto;display:grid;gap:.7rem;margin:.9rem 0;font-weight:600;line-height:1.5}
+.ai-log .ai-rec{display:flex;justify-content:space-between;gap:.8rem;background:#171e42;border-radius:16px;padding:.8rem}
+#aiForm{display:flex;gap:.5rem}#aiForm input{flex:1;border-radius:999px;border:1px solid #2a3468;background:#070a18;color:#fff;padding:.85rem 1.1rem;font:inherit}
+#aiForm button{border:0;border-radius:50%;width:48px;background:#f2c14e;font-weight:900;cursor:pointer}
+@media(max-width:900px){#aiBtn{bottom:5.4rem}.road-scene{height:360px}}
