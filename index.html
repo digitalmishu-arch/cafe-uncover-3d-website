@@ -12,13 +12,13 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Restaurant","name":"Cafe Uncover","servesCuisine":["North Indian","Pan-Asian","Continental"],"priceRange":"₹₹","telephone":"+91 77019 36379","address":{"@type":"PostalAddress","streetAddress":"Plot 14, Block A, Sector 12, Dwarka","addressLocality":"New Delhi","postalCode":"110078","addressCountry":"IN"},"sameAs":["https://www.instagram.com/cafeuncover"]}</script>
 </head>
 <body>
-<div id="loader" aria-hidden="true"><div class="loader-u">U</div><div class="loader-bar"><span></span></div><p>Uncovering Dwarka…</p></div>
+<div id="loader" aria-hidden="true"><div class="loader-u">U</div><div class="loader-bar"><span></span></div><p>Uncover</p><button id="skipIntro">Skip intro →</button></div>
 <div class="cursor" aria-hidden="true"></div>
 <div class="grain" aria-hidden="true"></div>
 <header class="nav">
- <a class="brand" href="#home"><span class="brand-mark">U</span><span>CAFE<br>UNCOVER</span></a>
- <nav class="nav-links"><a href="#branches">Branches</a><a href="#spaces">Spaces</a><a href="#signatures">Signatures</a><a href="#menu">Menu</a><a href="#gallery">Gallery</a><a href="#reviews">Reviews</a></nav>
- <div class="nav-cta"><button class="btn cart-btn" id="cartBtn" aria-label="Open your table cart">🧺 Your table <b id="cartCount">0</b></button><a class="btn ghost" href="tel:+917701936379">Call</a><a class="btn gold" href="#reserve">Reserve</a><button class="burger" aria-label="Open menu">☰</button></div>
+ <a class="brand" href="#home"><span class="brand-mark mascot">◉‿◉</span><span>CAFE<br>UNCOVER</span></a>
+ <nav class="nav-links"><a href="#home" data-route="home">Home</a><a href="#about" data-route="about">About</a><a href="#menu" data-route="menu">Menu</a><a href="#new" data-route="new">What's new</a><a href="#favourites" data-route="favourites">Favourites</a><a href="#reviews" data-route="reviews">Reviews</a><a href="#account" data-route="account">Account</a></nav>
+ <div class="nav-cta"><button class="btn cart-btn" id="cartBtn" aria-label="Open your table cart">🧺 Your table <b id="cartCount">0</b></button><a class="btn gold" href="#find-us" data-route="find-us">Find us</a><button class="burger" aria-label="Open menu">☰</button></div>
 </header>
 <div class="mobile-menu"><button class="close-menu" aria-label="Close menu">×</button><a href="#branches">Branches</a><a href="#spaces">Spaces</a><a href="#signatures">Signatures</a><a href="#menu">Menu</a><a href="#gallery">Gallery</a><a href="#reviews">Reviews</a><a href="#reserve">Reserve a table</a></div>
 
@@ -49,7 +49,46 @@
   <div class="journey-dots"><i class="on"></i><i></i><i></i><i></i><i></i></div>
  </div>
 </section>
-<div class="marquee" aria-hidden="true"><div>BRICK WALLS ✦ PINK BLOOMS ✦ LIVE MUSIC ✦ PET FRIENDLY ✦ THIN-CRUST PIZZA ✦ DAL MAKHANI ✦ DIMSUM ✦ BROWNIE SHAKES ✦&nbsp;</div><div>BRICK WALLS ✦ PINK BLOOMS ✦ LIVE MUSIC ✦ PET FRIENDLY ✦ THIN-CRUST PIZZA ✦ DAL MAKHANI ✦ DIMSUM ✦ BROWNIE SHAKES ✦&nbsp;</div></div>
+<div class="marquee" aria-hidden="true"><div>BRICK WALLS ✦ PINK BLOOMS ✦ LIVE MUSIC ✦ PET FRIENDLY ✦ THIN-CRUST PIZZA ✦ DAL MAKHANI ✦ DIMSUM ✦ BROWNIE SHAKES ✦&nbsp;</div><div>BRICK WALLS ✦ PINK BLOOMS ✦ LIVE MUSIC ✦ PET FRIENDLY ✦ THIN-CRUST PIZZA ✦ DAL MAKHANI ✦ DIMSUM ✦ BROWNIE SHAKES ✦&nbsp;</div></div><section class="welcome" data-page="home">
+ <img class="welcome-float wf1" src="assets/food-spread.jpg" alt="Brownie shake at Cafe Uncover">
+ <img class="welcome-float wf2" src="assets/margherita.jpg" alt="Margherita pizza">
+ <p class="eyebrow light">Welcome to</p><h2>Uncover<em>!</em></h2>
+ <p class="welcome-copy">Croissants from the bakery, coffee poured all day, butter chicken next to dimsum next to pizza — and nobody rushing you out. Stay for one plate. Stay for the evening.</p>
+ <div class="spin-badge">BAKED FRESH • POURED ALL DAY • </div>
+ <p class="still-here">Still here? <em>Good.</em></p>
+</section>
+<section class="menu-teaser" data-page="home">
+ <p class="the">The</p><h2><em>Menu</em></h2>
+ <div class="teaser-links"><a href="#menu" data-route="menu">Beverages →</a><a href="#menu" data-route="menu">Food →</a><a href="#menu" data-route="menu">Bakehouse →</a></div>
+</section>
+<div id="carousels" data-page="home"></div>
+<section class="whats-new" id="new" data-page="home new">
+ <div class="stars" aria-hidden="true"></div><div class="moon" aria-hidden="true"></div>
+ <p class="eyebrow light">What's new</p><h2>Winter at<br><em>Uncover</em></h2>
+ <p class="wn-copy">Saag season is here — when it's gone, it's gone. Drag the sleigh.</p>
+ <div class="sleigh" id="sleigh" title="Drag me">🛷<span class="sleigh-tag">Murgh Saag ₹849</span><span class="sleigh-tag">Paneer Da Saag ₹659</span><span class="sleigh-tag">Mutton Saag ₹949</span><span class="sleigh-tag">Brownie Shake ₹349</span></div>
+ <button class="add-btn wn-add" data-add="Murgh Saag + Kalonji Naan|849">Add winter special +</button>
+</section>
+<section class="spotlight" data-page="home">
+ <img src="assets/pizza-pasta.jpg" alt="Guest favourite pasta at Cafe Uncover">
+ <div><p class="spot-rating">5.0 ★</p><blockquote>“The pink blooms, the patio, the mac n cheese — Dwarka's prettiest table, and the food actually matches.”</blockquote>
+ <a class="btn gold" href="#reviews" data-route="reviews">Read all reviews →</a></div>
+</section>
+<section class="about-page" id="about" data-page="about">
+ <p class="eyebrow light">About</p><h2>A day at <em>Uncover</em></h2>
+ <div class="day-line">
+  <article><span>12 noon</span><img src="assets/chef.jpg" alt="Kitchen at Cafe Uncover"><h3>Doors open</h3><p>Bakery counter set, coffee machine warm, courtyard swept green.</p></article>
+  <article><span>Afternoon</span><img src="assets/floral.jpg" alt="Pink bloom corner"><h3>Slow hours</h3><p>Laptops, cold coffee, pets asleep under long tables.</p></article>
+  <article><span>Golden hour</span><img src="assets/patio.jpg" alt="Leafy patio"><h3>The patio fills</h3><p>Birthdays, dates, families arguing happily over three cuisines.</p></article>
+  <article><span>Night</span><img src="assets/table.jpg" alt="Evening table"><h3>Live &amp; lingering</h3><p>Music on, lamps low, one more brownie shake for the table.</p></article>
+ </div>
+</section>
+<section class="account-page" id="account" data-page="account">
+ <p class="eyebrow light">Account</p><h2>Your <em>Uncover</em> club</h2>
+ <p class="wn-copy">No fake demo login. Join on WhatsApp — birthday treats, winter-menu first looks, table priority on busy evenings.</p>
+ <form id="clubForm" class="club-form"><input required name="name" placeholder="Your name"><input required name="phone" placeholder="WhatsApp number"><button class="btn gold big">Join the club →</button></form>
+</section>
+
 
 <section id="branches" class="section branches">
  <div class="section-head"><p class="eyebrow">01 — Choose your branch</p><h2>One name.<br><em>Three moods.</em></h2><p>Pick a location and the whole page — address, hours, ratings and reservation — follows you.</p></div>
@@ -147,6 +186,18 @@
 </section>
 </main>
 
+<section class="find-us" id="find-us" data-page="home find-us">
+ <h2>Come and <em>find us</em></h2>
+ <div class="door-row">
+  <article class="door red"><h3>Sector 12</h3><p>Plot 14, Block A, Sector 12, Dwarka, New Delhi 110078</p><a href="tel:+917701936379">+91 77019 36379</a><small>12 noon – 11:30 pm · flagship</small></article>
+  <article class="door yellow"><h3>Sector 13</h3><p>Sector 13 Main Road, Dwarka, New Delhi 110078</p><a href="tel:+917701936379">+91 77019 36379</a><small>12 noon – 11:30 pm · open-air</small></article>
+  <article class="door teal"><h3>Uncover Avenue</h3><p>Near Reliance Mall, Sector 13, Dwarka, New Delhi 110078</p><a href="tel:+919654040440">+91 96540 40440</a><small>12 noon – 12:30 am · sister venue</small></article>
+ </div>
+ <div class="say-hello"><b>Say hello</b><a href="https://www.instagram.com/cafeuncover" target="_blank" rel="noopener">Instagram @cafeuncover</a><a href="#menu" data-route="menu">Read the menu</a><a href="#account" data-route="account">Your account</a></div>
+ <p class="giant-word">Uncover</p>
+</section>
+<div class="page-wipe" id="pageWipe" aria-hidden="true"><span>◉‿◉</span></div>
+<div class="item-modal" id="itemModal" role="dialog" aria-modal="true"><div class="item-card"><button id="itemClose" aria-label="Close">×</button><img id="itemImg" src="assets/margherita.jpg" alt="Dish"><div><h3 id="itemName"></h3><p id="itemDesc"></p><span class="price-stamp" id="itemPrice"></span><button class="add-btn" id="itemAdd">Add to your table +</button></div></div></div>
 <footer>
  <div class="foot-brand">UNCOVER</div>
  <div class="foot-grid"><p>Cafe Uncover · Plot 14, Block A, Sector 12, Dwarka, New Delhi<br>Open daily from 12 noon · Pet-friendly · Live music evenings</p>

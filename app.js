@@ -222,3 +222,62 @@ $('#cartOrder').onclick=()=>{
 cartRender();
 
 document.addEventListener('keydown',e=>{if(e.key==='Escape')openCart(false)});
+
+/* ===== V3: reference-theme pages ===== */
+(function(){
+ // assign pages to existing sections
+ const pageMap={journey:'home',branches:'home',spaces:'home',signatures:'home',favourites:'home favourites',menu:'menu',gallery:'home',reviews:'reviews',reserve:'home'};
+ Object.entries(pageMap).forEach(([id,p])=>{const el=document.getElementById(id);if(el)el.dataset.page=p;});
+ $$('.story,.occasions,.marquee').forEach(el=>el.dataset.page='home');
+ const routes=['home','about','menu','new','favourites','reviews','account','find-us'];
+ function route(){
+   let r=(location.hash||'#home').slice(1); if(!routes.includes(r)) r='home';
+   $$('[data-page]').forEach(el=>{el.classList.toggle('page-hidden',!el.dataset.page.split(' ').includes(r));});
+   $$('.nav-links a').forEach(a=>a.classList.toggle('active',a.dataset.route===r));
+   if(window.ScrollTrigger) ScrollTrigger.refresh();
+ }
+ let first=true;
+ addEventListener('hashchange',()=>{
+   if(first){route();return;}
+   const wipe=$('#pageWipe');
+   if(window.gsap){gsap.timeline().to(wipe,{y:0,duration:.45,ease:'power3.in',onComplete:()=>{route();scrollTo(0,0);}})
+     .to(wipe,{y:'-100%',duration:.5,ease:'power3.out',delay:.15}).set(wipe,{y:'100%'});}
+   else{route();scrollTo(0,0);}
+ });
+ route(); first=false;
+ // skip intro
+ const skip=$('#skipIntro'); if(skip) skip.onclick=()=>$('#loader').classList.add('done');
+ // carousels: Beverages / Food / Bakehouse
+ const groups=[
+  ['BEVERAGES',[['Cold Coffee & Shakes','Drinks & Dessert','assets/food-spread.jpg','#f2a7bb'],['Bubble Tea','Drinks & Dessert','assets/banner.jpg','#1f8a7a'],['Smoothies','Drinks & Dessert','assets/table.jpg','#e9a13b']]],
+  ['FOOD',[['Small Plates','Small Plates','assets/table.jpg','#e23b2e'],['Dimsum & Asian','Dimsum & Asian','assets/thali.jpg','#1f8a7a'],['Pizza & Pasta','Pizza & Pasta','assets/margherita.jpg','#e9a13b'],['Indian Mains','Indian Mains','assets/thali.jpg','#7a3b8f'],['Continental','Continental','assets/pizza-pasta.jpg','#1d4ed8'],['Platters & Brunch','Platters & Brunch','assets/food-spread.jpg','#e23b2e']]],
+  ['BAKEHOUSE',[['Croissant Sandwich','Continental','assets/chef.jpg','#f2a7bb'],['Desserts','Drinks & Dessert','assets/food-spread.jpg','#e9a13b'],['Winter Specials','Winter Specials','assets/thali.jpg','#14265c']]]];
+ $('#carousels').innerHTML=groups.map(([title,cards])=>`<div class="cat-block">
+   <div class="cat-marquee"><div>${(title+' ✳ ').repeat(8)}</div><div>${(title+' ✳ ').repeat(8)}</div></div>
+   <div class="cat-rail">${cards.map(c=>`<button class="cat-card" data-cat-open="${c[1]}" style="background:${c[3]}"><img src="${c[2]}" alt="${c[0]}"><div><h3>${c[0]}</h3><p>Tap to open the list →</p></div></button>`).join('')}</div></div>`).join('');
+ document.addEventListener('click',e=>{
+   const card=e.target.closest('[data-cat-open]'); if(!card) return;
+   activeCat=card.dataset.catOpen;
+   $$('#menuCats button').forEach(x=>x.classList.toggle('active',x.dataset.cat===activeCat));
+   renderMenu(); location.hash='#menu';
+ });
+ // menu item detail modal
+ document.addEventListener('click',e=>{
+   const item=e.target.closest('.menu-item'); if(!item||e.target.closest('[data-add]')) return;
+   const name=item.querySelector('h4').textContent.trim();
+   const m=M.find(x=>x[1]===name); if(!m) return;
+   $('#itemName').textContent=m[1]; $('#itemDesc').textContent=m[4]+' · '+m[0];
+   $('#itemPrice').textContent='₹'+m[2]; $('#itemAdd').dataset.add=m[1]+'|'+m[2];
+   $('#itemModal').classList.add('open');
+ });
+ $('#itemClose').onclick=()=>$('#itemModal').classList.remove('open');
+ $('#itemModal').addEventListener('click',e=>{if(e.target.id==='itemModal')e.target.classList.remove('open');});
+ // draggable sleigh
+ const sleigh=$('#sleigh'); let drag=null;
+ sleigh.addEventListener('pointerdown',e=>{drag={x:e.clientX,left:sleigh.offsetLeft};sleigh.setPointerCapture(e.pointerId);});
+ sleigh.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x;sleigh.style.transform=`translateX(${dx}px) rotate(${dx/40}deg)`;});
+ sleigh.addEventListener('pointerup',()=>drag=null);
+ // club form -> WhatsApp
+ $('#clubForm').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);
+   open(`https://wa.me/919310431335?text=${encodeURIComponent('Hello Cafe Uncover! I want to join the Uncover Club. Name: '+f.get('name')+', WhatsApp: '+f.get('phone'))}`,'_blank');};
+})();
