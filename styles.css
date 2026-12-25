@@ -179,3 +179,18 @@ body{background:var(--cobalt)}
 #itemClose{position:absolute;top:.6rem;right:1rem;background:none;border:0;color:#fff;font-size:2.4rem;cursor:pointer;z-index:2}
 [data-page].page-hidden{display:none!important}
 @media(max-width:900px){.day-line,.door-row{grid-template-columns:1fr}.door{min-height:0;padding-top:4rem}.spotlight{grid-template-columns:1fr}.item-card{grid-template-columns:1fr}.welcome-float{opacity:.85;width:110px}}
+
+/* V3.1 QA fixes */
+.nav{background:rgba(23,58,158,.92)!important;backdrop-filter:blur(12px)}
+.nav-links a.active{color:var(--butter)!important;text-decoration:underline!important;text-underline-offset:6px;text-decoration-thickness:3px}
+.whats-new h2,.find-us h2,.about-page h2,.account-page h2{color:var(--cream2)!important}
+.section.menu,.section.spaces,.occasions{background:var(--cobalt-deep)!important;color:var(--cream2)}
+.section.menu h2,.section.spaces h2,.occasions h2{color:var(--cream2)}
+.favourites{background:var(--cobalt)!important;color:var(--cream2)}
+.favourites h2{color:var(--cream2)}.fav-list li{color:var(--cream2)}.fav-list small{color:var(--butter)}
+.branches,.signatures,.gallery,.reserve{background:var(--cobalt)!important;color:var(--cream2)}
+.branches h2,.signatures h2,.gallery h2,.reserve h2,.story h2{color:var(--cream2)}
+.story{background:var(--cobalt-deep)!important;color:var(--cream2)}
+#carousels{display:block}
+.cat-rail{scrollbar-width:none}.cat-rail::-webkit-scrollbar{display:none}
+.menu-cats{overflow-x:auto;flex-wrap:nowrap;padding-bottom:.5rem}
