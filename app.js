@@ -341,3 +341,15 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')openCart(false)});
    +`<p>Total if you add all three: <b>${inr(picks.reduce((s,m)=>s+m[2],0))}</b></p>`;
   $('#aiInput').value='';};
 })();
+
+/* V4.1 QA fixes: table sync, AI + cart close delegation */
+(function(){
+ setInterval(()=>{if(window.renderTablePlates)renderTablePlates();},700);
+ document.addEventListener('click',e=>{
+  if(e.target.closest('#aiBtn')){$('#aiPanel').classList.toggle('open');}
+  if(e.target.closest('#aiClose')){$('#aiPanel').classList.remove('open');}
+  if(e.target.closest('#cartClose')||e.target.id==='cartOverlay'){openCart(false);}
+  if(e.target.closest('[data-add]')){setTimeout(()=>window.renderTablePlates&&renderTablePlates(),60);}
+ });
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'){openCart(false);$('#aiPanel').classList.remove('open');}});
+})();
