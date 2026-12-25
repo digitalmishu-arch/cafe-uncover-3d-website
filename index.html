@@ -30,12 +30,12 @@ nav{display:flex;gap:1.4rem;align-items:center}nav a{color:#fff8eb;text-decorati
 .door{position:absolute;top:0;bottom:0;width:27vw;z-index:4;background:repeating-linear-gradient(90deg,#2a1a0e 0 16px,#180d05 16px 32px);box-shadow:inset 0 0 80px #000}
 .door.l{left:0}.door.r{right:0}
 .chip{position:absolute;z-index:5;background:rgba(255,248,235,.95);color:#231303;font-weight:900;border-radius:999px;padding:.75rem 1.2rem;box-shadow:0 20px 45px rgba(0,0,0,.45)}
-.plate{position:absolute;z-index:6;width:clamp(124px,16vw,205px);text-align:center}
+.plate{position:absolute;z-index:6;width:clamp(110px,13.5vw,175px);text-align:center}
 .plate img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:50%;border:8px solid #fff8eb;box-shadow:0 34px 65px rgba(0,0,0,.6)}
 .plate span{display:block;font-weight:900;margin:.45rem 0;text-shadow:0 2px 12px #000}
 .plate button,.add{background:#f7e7a1;color:#231303;border:0;border-radius:999px;padding:.6rem 1.25rem;font-weight:900;cursor:pointer}
 .plate button:hover,.add:hover{transform:scale(1.07)}
-.p1{right:27vw;bottom:25vh}.p2{right:6vw;bottom:43vh}.p3{right:7vw;bottom:13vh}.p4{right:42vw;bottom:10vh}
+.p1{right:30vw;bottom:38vh}.p2{right:8vw;bottom:52vh}.p3{right:9vw;bottom:16vh}.p4{right:44vw;bottom:14vh}
 @media(max-width:760px){.p4{display:none}.p1{right:54vw;bottom:40vh}.p2{right:5vw;bottom:47vh}.p3{right:6vw;bottom:19vh}.copy{bottom:16vh}.door{width:17vw}}
 .progress{position:absolute;left:6vw;right:6vw;bottom:4.5vh;height:4px;background:rgba(255,255,255,.25);border-radius:99px;z-index:8}
 .progress i{display:block;height:100%;width:0;background:#f7e7a1;border-radius:99px}
@@ -150,7 +150,7 @@ footer{padding:3rem 6vw;color:#9d968a;font-weight:600;text-align:center}
 
 <section id="menu"><p class="eyebrow">The menu</p><h2 class="big">Add it.<br><em>Watch your table.</em></h2>
  <div class="menu-tools"><input id="search" type="search" placeholder="Search paneer, pizza, shake…">
- <label style="font-weight:900;align-self:center"><input type="checkbox" id="veg"> Veg only</label></div>
+ <label style="font-weight:900;align-self:center;display:flex;gap:.5rem;align-items:center"><input type="checkbox" id="veg" style="width:20px;height:20px;accent-color:#f7e7a1"> Veg only</label></div>
  <div class="menu-grid" id="grid"></div></section>
 
 <section id="ratings"><p class="eyebrow">Reviews</p><h2 class="big">Dwarka has<br><em>already voted.</em></h2>
