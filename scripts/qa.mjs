@@ -94,7 +94,7 @@ const suites = {
       await p.context().close();
     };
     await Promise.all([run(gl, "3d", 360, 640), run(gl, "3d", 390, 844), run(gl, "3d", 1440, 900)]);
-    await Promise.all([run(gl, "3d", 768, 1024), run(gl, "3d", 1280, 640), run(noGl, "photo", 360, 640), run(noGl, "photo", 390, 844), run(noGl, "photo", 1440, 900)]);
+    await Promise.all([run(gl, "3d", 768, 1024), run(gl, "3d", 1280, 640), run(noGl, "frames", 360, 640), run(noGl, "frames", 390, 844), run(noGl, "frames", 1440, 900)]);
   },
   async intro() {
     const p = await open(noGl, 390, 844, { seen: false });
@@ -117,7 +117,19 @@ const suites = {
     await m.goto(URL_ + "/"); await m.waitForTimeout(500);
     const s = await m.evaluate(() => [...document.querySelectorAll(".film .scene")].map((e) => { const r = e.getBoundingClientRect(); return [Math.round(r.top + scrollY), r.height, getComputedStyle(e).visibility]; }));
     ok("Opening", "Reduced motion shows five still scenes, stacked", s.length === 5 && new Set(s.map((x) => x[0])).size === 5 && s.every((x) => x[1] > 500 && x[2] === "visible"), JSON.stringify(s));
+    ok("Opening", "Reduced motion offers a button that plays the walk", await m.locator(".play-walk").isVisible());
+    await m.locator(".play-walk").click();
+    ok("Opening", "Play the walk-in switches to the moving film", await until(m, () => !!document.querySelector(".film.is-frames")) && (await m.locator(".film").evaluate((e) => e.offsetHeight)) > 844 * 6);
     await m.context().close();
+    const o = await open(noGl, 390, 844);
+    await o.goto(URL_ + "/");
+    ok("Opening", "The opening uses the 3D cafe only, no photo scenes", await o.evaluate(() => [...document.querySelectorAll(".film .poster img, .film .scene > * img")].filter((i) => !i.closest(".plate")).every((i) => i.src.includes("/film/"))) && !(await o.locator('.film [src*="/photos/"]').count()));
+    await until(o, () => !!document.querySelector(".film.is-frames"));
+    await o.waitForTimeout(1500);
+    const seen = new Set(), len = await o.evaluate(() => document.querySelector(".film").offsetHeight - innerHeight);
+    for (let i = 0; i < 24; i++) { await jump(o, (len * i) / 24); await o.waitForTimeout(260); seen.add(await o.evaluate(() => { const c = document.querySelector(".film-flat"), t = new OffscreenCanvas(24, 48).getContext("2d"); t.drawImage(c, 0, 0, 24, 48); return t.getImageData(0, 0, 24, 48).data.join(); })); }
+    ok("Opening", "The camera keeps moving through the whole scroll", seen.size >= 23, seen.size);
+    await o.context().close();
     const f = await open(noGl, 390, 844);
     await f.route(/\/photos\/patio|vercel\.app/, (r) => r.abort());
     await f.goto(URL_ + "/reviews/");

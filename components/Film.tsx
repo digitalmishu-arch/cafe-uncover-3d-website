@@ -1,35 +1,24 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { branches } from "@/data/branches";
-import { categories, dish, dishes, filmPlates } from "@/data/menu";
+import { categories, dish, filmPlates } from "@/data/menu";
 import { inr } from "@/lib/whatsapp";
-import { AddButton, Mark, Photo, Plate } from "./Bits";
+import { AddButton, Plate } from "./Bits";
 import type { Cafe } from "@/lib/cafe3d";
 import { Go, gsap, lessMotion, ScrollTrigger, useMotion } from "./Motion";
 import { useTable } from "./TableContext";
 
 /*
- * The walk-in film. One sticky stage, one scrubbed timeline, one forward move:
- * gate > reception > night floor > your table > out to the night street.
+ * The walk-in film. One sticky stage, one scrubbed timeline, one camera move:
+ * street > gate > counter > night floor > your seat > out to the night street.
  *
- * It has two pictures behind the same captions:
- *   "3d"    a low-poly cafe with a single camera path (lib/cafe3d.ts)
- *   "photo" real photos with openings cut out, used while 3D loads or if WebGL fails
- * People who prefer reduced motion get the photo scenes stacked, with no animation.
- *
- * The openings are cut out of the real photos. Numbers are % of each photo.
- * If you swap a photo, re-measure its opening here.
+ * The picture is always the 3D cafe, never a photo:
+ *   "still"  the first frame, on screen from the first paint
+ *   "3d"     the live scene (lib/cafe3d.ts)
+ *   "frames" the same camera move as pre-rendered frames, for browsers without WebGL
+ * People who prefer reduced motion get five still scenes and a button to play the walk.
+ * After changing the 3D scene, run `npm run frames` to refresh public/film/.
  */
-type Pt = [number, number];
-const arc = (cx: number, cy: number, rx: number, ry: number, from: number, to: number, n: number): Pt[] =>
-  Array.from({ length: n + 1 }, (_, i) => { const a = ((from + ((to - from) * i) / n) * Math.PI) / 180; return [cx + Math.cos(a) * rx, cy + Math.sin(a) * ry]; });
-const cut = (hole: Pt[]) =>
-  `polygon(evenodd, 0% 0%, 100% 0%, 100% 100%, 0% 100%, 0% 0%, ${[...hole, hole[0]].map(([x, y]) => `${x.toFixed(2)}% ${y.toFixed(2)}%`).join(", ")}, 0% 0%)`;
-
-const ARCH = { left: 42, right: 58.4, top: 39.5, spring: 46.5, bottom: 81.6 };
-const archCut = cut([[ARCH.left, ARCH.bottom], ...arc((ARCH.left + ARCH.right) / 2, ARCH.spring, (ARCH.right - ARCH.left) / 2, ARCH.spring - ARCH.top, 180, 360, 24), [ARCH.right, ARCH.bottom]]);
-const ovalCut = cut(arc(42.8, 53.1, 6.3, 8.8, 0, 360, 40));
-
 /** Where each chapter comes to rest, in timeline units. */
 const STOPS = [
   { at: 0, name: "The gate" },
@@ -39,14 +28,55 @@ const STOPS = [
   { at: 12.6, name: "You’re in" },
 ];
 const END = 12.8;
-type Mode = "photo" | "3d";
+type Mode = "still" | "3d" | "frames";
+const FRAMES = 96;
+const frameSrc = (shape: string, i: number) => `/film/${shape}-${i}.webp`;
+const PORTRAIT = "(max-aspect-ratio: 17/20)";
+
+/** One picture from the film, in the shape that suits the screen. */
+function Still({ at, className = "still", eager }: { at: number; className?: string; eager?: boolean }) {
+  const i = Math.round((at / END) * (FRAMES - 1));
+  // eslint-disable-next-line @next/next/no-img-element
+  return <picture className={className}><source media={PORTRAIT} srcSet={frameSrc("tall", i)} /><img src={frameSrc("wide", i)} alt="" loading={eager ? "eager" : "lazy"} /></picture>;
+}
+
+/** Plays the pre-rendered frames on a plain canvas, following the same film time as the 3D scene. */
+async function playFrames(cv: HTMLCanvasElement, time: { current: number }) {
+  const c = cv.getContext("2d")!;
+  const shape = matchMedia(PORTRAIT).matches ? "tall" : "wide";
+  const shots: (HTMLImageElement | undefined)[] = [];
+  const load = (i: number) => { const im = new Image(); im.src = frameSrc(shape, i); return im.decode().then(() => { shots[i] = im; }).catch(() => {}); };
+  const all = Array.from({ length: FRAMES }, (_, i) => i);
+  let live = true, frame = 0, drawn = "";
+  await Promise.all(all.filter((i) => i % 6 === 0 || i === FRAMES - 1).map(load));
+  void (async () => { for (const i of all) if (live && !shots[i]) await load(i); })();
+  const paint = (im: HTMLImageElement, alpha: number) => { const k = Math.max(cv.width / im.width, cv.height / im.height), w = im.width * k, h = im.height * k; c.globalAlpha = alpha; c.drawImage(im, (cv.width - w) / 2, (cv.height - h) / 2, w, h); };
+  const loop = () => {
+    frame = requestAnimationFrame(loop);
+    const f = Math.min(FRAMES - 1, Math.max(0, (time.current / END) * (FRAMES - 1)));
+    let lo = Math.floor(f), hi = lo + 1;
+    while (lo > 0 && !shots[lo]) lo--;
+    while (hi < FRAMES - 1 && !shots[hi]) hi++;
+    const w = Math.round(cv.clientWidth * Math.min(devicePixelRatio, 2)), h = Math.round(cv.clientHeight * Math.min(devicePixelRatio, 2));
+    const key = `${f.toFixed(2)}/${lo}/${hi}/${w}/${h}`;
+    if (key === drawn || !shots[lo]) return;
+    drawn = key;
+    if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+    paint(shots[lo]!, 1);
+    if (shots[hi]) paint(shots[hi]!, (f - lo) / (hi - lo));
+  };
+  loop();
+  return () => { live = false; cancelAnimationFrame(frame); };
+}
 
 export function Film() {
   const root = useRef<HTMLElement>(null);
   const { scrollTo } = useMotion();
   const { table } = useTable();
   const [chapter, setChapter] = useState(0);
-  const [mode, setMode] = useState<Mode>("photo");
+  const [mode, setMode] = useState<Mode>("still");
+  const [walk, setWalk] = useState(false);
+  const flat = useRef<HTMLCanvasElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const cafe = useRef<Cafe | null>(null);
   const time = useRef(0);
@@ -54,23 +84,26 @@ export function Film() {
 
   useEffect(() => { tableNo.current = table; cafe.current?.setTable(table); }, [table]);
 
-  // Load the 3D cafe. Any failure keeps the photo version, which is already on screen.
+  // Load the 3D cafe. Without WebGL the pre-rendered frames take over.
   useEffect(() => {
     const ready = () => window.dispatchEvent(new Event("uncover:film"));
-    const saver = (navigator as { connection?: { saveData?: boolean } }).connection?.saveData;
-    const probe = document.createElement("canvas").getContext("webgl2");
-    probe?.getExtension("WEBGL_lose_context")?.loseContext();
-    if (lessMotion() || saver || !probe) { ready(); return; }
+    if (lessMotion() && !walk) { ready(); return; }
+    let stop: (() => void) | undefined;
+    const fallback = () => playFrames(flat.current!, time).then((off) => { if (!live) { off(); return; } stop = off; setMode("frames"); ready(); });
     const cv = canvas.current!;
     let live = true, seen = true, frame = 0, last = 0;
-    const lost = (e: Event) => { e.preventDefault(); cancelAnimationFrame(frame); setMode("photo"); };
+    const lost = (e: Event) => { e.preventDefault(); cancelAnimationFrame(frame); void fallback(); };
     const io = new IntersectionObserver(([e]) => { seen = e.isIntersecting; });
     const fit = () => cafe.current?.resize();
+    const probe = document.createElement("canvas").getContext("webgl2");
+    probe?.getExtension("WEBGL_lose_context")?.loseContext();
+    if (!probe) { void fallback(); return () => { live = false; stop?.(); }; }
     import("@/lib/cafe3d")
       .then((m) => m.createCafe(cv, { plates: filmPlates.map((id) => dish(id).photo!), menu: categories, table: tableNo.current }))
       .then((c) => {
         if (!live) { c.dispose(); return; }
         cafe.current = c;
+        (cv as HTMLCanvasElement & { cafe?: Cafe }).cafe = c; // scripts/film-frames.mjs renders through this
         c.setTable(tableNo.current);
         setMode("3d");
         ready();
@@ -78,15 +111,16 @@ export function Film() {
         const loop = (now: number) => { frame = requestAnimationFrame(loop); if (seen && now - last > 12) { last = now; c.render(time.current, now / 1000); } };
         frame = requestAnimationFrame(loop);
       })
-      .catch(ready);
-    return () => { live = false; cancelAnimationFrame(frame); io.disconnect(); removeEventListener("resize", fit); cv.removeEventListener("webglcontextlost", lost); cafe.current?.dispose(); cafe.current = null; };
-  }, []);
+      .catch(fallback);
+    return () => { live = false; stop?.(); cancelAnimationFrame(frame); io.disconnect(); removeEventListener("resize", fit); cv.removeEventListener("webglcontextlost", lost); cafe.current?.dispose(); cafe.current = null; };
+  }, [walk]);
 
   useEffect(() => {
     const el = root.current!;
     const html = document.documentElement;
+    html.classList.toggle("walk-on", walk);
     const mm = gsap.matchMedia(el);
-    mm.add("(prefers-reduced-motion: no-preference)", () => {
+    mm.add(walk ? "all" : "(prefers-reduced-motion: no-preference)", () => {
       const q = gsap.utils.selector(el);
       const tl = gsap.timeline({
         defaults: { ease: "none" },
@@ -99,46 +133,13 @@ export function Film() {
       const hush = (sel: string, at: number) => tl.to(q(sel), { autoAlpha: 0, y: -36, duration: 0.4 }, at);
 
       tl.to(time, { current: END, duration: END }, 0);
-      const photo = mode === "photo";
-
-      // 1. The gate doors swing in, then we walk through the arch.
-      if (photo) tl.to(q(".door-l"), { rotateY: 98, duration: 1.5, ease: "power1.inOut" }, 0.25)
-        .to(q(".door-r"), { rotateY: -98, duration: 1.5, ease: "power1.inOut" }, 0.25)
-        .to(q(".set-gate"), { scale: 1.25, duration: 1.4 }, 0)
-        .to(q(".set-gate"), { scale: 8, duration: 1.9, ease: "power2.in" }, 1.4)
-        .to(q(".set-gate"), { autoAlpha: 0, duration: 0.35 }, 2.95)
-        .fromTo(q(".set-hall"), { scale: 1 }, { scale: 1.08, duration: 3.2 }, 0.8);
       hush(".say-gate", 0.9);
-      // 2. Reception. The menu board drops on its chains.
-      if (photo) tl.fromTo(q(".board"), { yPercent: -130, rotate: -5, autoAlpha: 1 }, { yPercent: 0, rotate: 0, duration: 0.9, ease: "back.out(1.5)" }, 2.75);
-      say(".say-hall", 3.05);
-      hush(".say-hall", 4.35);
-      if (photo) tl.to(q(".board"), { yPercent: -130, rotate: 3, duration: 0.6, ease: "power1.in" }, 4.35)
-        .set(q(".board"), { autoAlpha: 0 }, 5)
-        // 3. Through the oval window to the night floor.
-        .set(q(".scene-floor"), { autoAlpha: 1 }, 0.5)
-        .to(q(".set-hall"), { scale: 15, duration: 1.7, ease: "power2.in" }, 4.4)
-        .to(q(".set-hall"), { autoAlpha: 0, duration: 0.35 }, 5.75)
-        .fromTo(q(".scene-floor .photo"), { scale: 1 }, { scale: 1.14, duration: 3.4 }, 4.6)
-        .fromTo(q(".mirrorball"), { yPercent: -140 }, { yPercent: 0, duration: 0.8, ease: "power2.out" }, 5.6);
-      say(".say-floor", 6);
-      hush(".say-floor", 7.15);
-      // 4. Sit down: the room tips up and away, the table comes to meet you.
-      if (photo) tl.to(q(".scene-floor"), { yPercent: -22, duration: 1.1, ease: "power1.in" }, 7.3)
-        .fromTo(q(".scene-table"), { autoAlpha: 1, yPercent: 101, rotateX: -38 }, { yPercent: 0, rotateX: 0, duration: 1.2, ease: "power2.out" }, 7.3);
-      if (!photo) tl.fromTo(q(".landings"), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.3 }, 8.85);
-      say(".say-table", 8.1);
-      q(".landing").forEach((p, i) => {
-        if (!photo) tl.fromTo(p, { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: 0.35, ease: "power2.out" }, 8.95 + i * 0.22);
-        else tl.fromTo(p, { autoAlpha: 0, y: -260, scale: 1.7, rotate: i % 2 ? 22 : -22 }, { autoAlpha: 1, y: 0, scale: 1, rotate: 0, duration: 0.55, ease: "bounce.out" }, 8.45 + i * 0.32);
-      });
-      // 5. Photo: the middle of the table opens on to the patio. 3D: the camera rises out to the street.
-      if (!photo) tl.to(q(".table-rest"), { autoAlpha: 0, duration: 0.4 }, 10.45).set(q(".scene-in"), { autoAlpha: 1 }, 10.4);
-      else tl.set(q(".scene-in"), { autoAlpha: 1 }, 10.4)
-        .fromTo(q(".scene-in"), { clipPath: "circle(0% at 50% 50%)" }, { clipPath: "circle(120% at 50% 50%)", duration: 1.3, ease: "power2.in" }, 10.4)
-        .fromTo(q(".scene-in .photo"), { scale: 1.35 }, { scale: 1, duration: 2 }, 10.4)
-        .to(q(".scene-table .table-rest"), { scale: 1.35, duration: 1.3, ease: "power2.in" }, 10.4)
-        .set(q(".scene-table"), { autoAlpha: 0 }, 11.75);
+      say(".say-hall", 3.05); hush(".say-hall", 4.35);
+      say(".say-floor", 6); hush(".say-floor", 7.15);
+      say(".say-table", 8.9);
+      tl.fromTo(q(".landings"), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.3 }, 9.2);
+      q(".landing").forEach((p, i) => { tl.fromTo(p, { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: 0.35, ease: "power2.out" }, 9.25 + i * 0.12); });
+      tl.to(q(".table-rest"), { autoAlpha: 0, duration: 0.4 }, 10.45);
       say(".say-in", 11.6);
       tl.to({}, { duration: END - tl.duration() });
 
@@ -146,7 +147,7 @@ export function Film() {
       return () => { st.kill(); html.classList.remove("in-film"); };
     });
     return () => mm.revert();
-  }, [mode]);
+  }, [walk]);
 
   const jump = (i: number) => {
     const el = root.current!;
@@ -156,36 +157,23 @@ export function Film() {
   return (
     <section className={`film is-${mode}`} data-mode={mode} ref={root} aria-label="Walk into Cafe Uncover">
       <div className="stage">
-        <canvas ref={canvas} className="film-3d" aria-hidden="true" />
-        <div className="scene scene-floor">
-          <Photo src="/photos/hero-interior-film.webp" alt="The long dining room at Cafe Uncover, lamps lit" eager pos="50% 60%" />
-          <div className="night" aria-hidden="true"><i /><i /><i /><i /></div>
-          <svg className="mirrorball" viewBox="0 0 120 260" aria-hidden="true"><path d="M60 0V150" stroke="#fff6e0" strokeWidth="2" /><circle cx="60" cy="200" r="50" fill="#cfd9ff" /><g fill="none" stroke="#5a6fc4" strokeWidth="2"><ellipse cx="60" cy="200" rx="18" ry="50" /><ellipse cx="60" cy="200" rx="36" ry="50" /><path d="M60 150V250M13 184H107M10 200H110M13 216H107M24 168H96M24 232H96" /></g><path d="M36 172l14-8 2 12-14 8zM70 206h14v10H70z" fill="#fff" /><path d="M28 206h12v10H28z" fill="#f7a6c1" /><path d="M72 172l14 6-2 10-14-6z" fill="#ffe38a" /></svg>
-          <div className="say say-floor"><h2>The lights go low</h2><p>Live-music evenings, soft lamps and a room that’s wide awake.</p></div>
+        <Still at={0} className="poster" eager />
+        <canvas ref={canvas} className="film-3d film-live" aria-hidden="true" />
+        <canvas ref={flat} className="film-3d film-flat" aria-hidden="true" />
+        <div className="scene scene-gate">
+          <Still at={0} />
+          <div className="say say-gate"><h1>Cafe Uncover</h1><p>Dwarka, New Delhi. <span className="cue">Scroll to open the gate.</span></p><button type="button" className="btn btn-butter play-walk" onClick={() => setWalk(true)}>Play the walk-in</button></div>
         </div>
-
         <div className="scene scene-hall">
-          <div className="set set-hall"><div className="cutout" style={{ clipPath: ovalCut }}><Photo src="/photos/chef-film.webp" alt="Brick and blue walls, hanging ferns and wooden tables inside the cafe" eager /></div></div>
-          <div className="board">
-            <div className="board-in">
-              <p>On the menu</p>
-              <ul>{categories.map((c) => <li key={c}><Go href={`/menu/?category=${encodeURIComponent(c)}`}>{c}</Go><span>{dishes.filter((d) => d.cat === c).length}</span></li>)}</ul>
-            </div>
-          </div>
+          <Still at={STOPS[1].at} />
           <div className="say say-hall"><h2>First, a hello</h2><p>The menu hangs at reception. Three kitchens are already firing.</p></div>
         </div>
-
-        <div className="scene scene-gate">
-          <div className="set set-gate">
-            <div className="cutout" style={{ clipPath: archCut }}><Photo src="/photos/banner-film.webp" alt="The lit entrance gate of Uncover at dusk, with a striped wooden arch" eager /></div>
-            <div className="doors" aria-hidden="true" style={{ left: `${ARCH.left}%`, top: `${ARCH.top}%`, width: `${ARCH.right - ARCH.left}%`, height: `${ARCH.bottom - ARCH.top}%` }}>
-              <div className="door door-l"><Mark /></div><div className="door door-r"><Mark /></div>
-            </div>
-          </div>
-          <div className="say say-gate"><h1>Cafe Uncover</h1><p>Dwarka, New Delhi. Scroll to open the gate.</p></div>
+        <div className="scene scene-floor">
+          <Still at={STOPS[2].at} />
+          <div className="say say-floor"><h2>The lights go low</h2><p>Live-music evenings, soft lamps and a room that’s wide awake.</p></div>
         </div>
-
         <div className="scene scene-table">
+          <Still at={STOPS[3].at} />
           <div className="table-rest">
             <div className="say say-table"><h2>This one’s yours</h2><p>Table {table}. Take a seat and add what you fancy.</p></div>
             <ul className="landings">
@@ -195,9 +183,8 @@ export function Film() {
             </ul>
           </div>
         </div>
-
         <div className="scene scene-in">
-          <Photo src="/photos/patio-film.webp" alt="The leafy patio with its Uncover wall, striped awning and wooden tables" eager pos="38% 50%" />
+          <Still at={STOPS[4].at} />
           <div className="say say-in">
             <h2>You’re in</h2>
             <p>Pick your Uncover, or go straight to the food.</p>
@@ -205,7 +192,6 @@ export function Film() {
             <Go href="/menu/" className="btn btn-butter">Open the menu</Go>
           </div>
         </div>
-
         <div className="film-rail">
           <ol>{STOPS.map((s, i) => <li key={s.name}><button type="button" aria-label={`Go to: ${s.name}`} aria-current={i === chapter ? "step" : undefined} onClick={() => jump(i)}><span>{s.name}</span></button></li>)}</ol>
           <button type="button" className="textlink" onClick={() => jump(STOPS.length - 1)} data-gone={chapter === STOPS.length - 1 || undefined}>Skip the walk</button>

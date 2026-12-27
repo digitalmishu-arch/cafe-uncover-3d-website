@@ -73,7 +73,7 @@ export function Loader() {
     if (lessMotion()) { finish(); return; }
     hold(true);
     let live = true, done = 0;
-    const files = ["/photos/banner-film.webp", "/photos/chef-film.webp", "/wood.webp"];
+    const files = ["/wood.webp"];
     const step = () => { done++; if (live) setPct(Math.round((done / (files.length + 1)) * 100)); };
     const film = new Promise<void>((r) => addEventListener("uncover:film", () => r(), { once: true })).then(step);
     const all = Promise.all([film, ...files.map((src) => { const i = new Image(); i.src = src; return i.decode().catch(() => {}).then(step); })]);

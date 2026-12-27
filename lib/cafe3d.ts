@@ -17,15 +17,16 @@ type Key = [t: number, px: number, py: number, pz: number, lx: number, ly: numbe
 const WIDE: Key[] = [
   [0, 0, 1.7, 10.6, 0, 3.55, 0], [1.3, 0, 1.65, 6.2, 0, 2.2, 0], [2.6, 0, 1.6, 0.8, 0.2, 1.8, -6],
   [3.6, -0.5, 1.65, -2.4, 0.1, 1.65, -8], [4.4, -0.5, 1.65, -2.8, 0.1, 1.65, -8], [5.4, -1.7, 1.5, -6.6, 1.2, 1.1, -8.4],
-  [6.4, -0.4, 1.7, -10.2, 0, 1.75, -16], [7.2, 0, 1.7, -11, 0, 1.75, -16.5], [8.2, 0, 1.75, -19.2, 0, 1.2, -25],
-  [9, 0, 3.05, -23.75, 0, 0.76, -24.95], [10.4, 0, 3.0, -23.8, 0, 0.76, -24.95], [11.3, 1.5, 8.5, -14, 0.4, 0.8, -19],
+  [6.4, -0.4, 1.7, -10.2, 0, 1.75, -16], [7.2, 0, 1.7, -11, 0, 1.75, -16.5], [8.2, 0, 1.7, -19.6, 0, 1.15, -25],
+  // Sit down at eye level, then lean over the table as the plates land.
+  [8.9, 0, 1.36, -22.9, 0, 0.92, -25.4], [9.15, 0, 1.4, -22.95, 0, 0.9, -25.3], [9.9, 0, 3.05, -23.75, 0, 0.76, -24.95], [10.4, 0, 3.0, -23.8, 0, 0.76, -24.95], [11.3, 1.5, 8.5, -14, 0.4, 0.8, -19],
   [12.5, 7.5, 6.8, 15.5, 1.2, 0.2, -4], [12.8, 7.3, 6.7, 15.2, 1.2, 0.2, -4],
 ];
 const TALL: Key[] = [
   [0, 0, 1.7, 11.6, 0, 2.9, 0], [1.3, 0, 1.65, 7, 0, 2.3, 0], [2.6, 0, 1.6, 0.8, 0.3, 1.8, -6],
   [3.6, -0.1, 1.65, -1.2, 0.95, 1.35, -8], [4.4, -0.1, 1.65, -1.6, 0.95, 1.35, -8], [5.4, -1.7, 1.5, -6.6, 1.2, 1, -8.4],
-  [6.4, -0.2, 1.75, -9.4, 0, 1.35, -16], [7.2, 0, 1.75, -10.2, 0, 1.35, -16.5], [8.2, 0, 1.75, -19.2, 0, 1.2, -25],
-  [9, 0, 3.75, -24, 0, 0.76, -24.62], [10.4, 0, 3.7, -24.02, 0, 0.76, -24.62], [11.3, 1.5, 10, -12, 0.4, 0.8, -19],
+  [6.4, -0.2, 1.75, -9.4, 0, 1.35, -16], [7.2, 0, 1.75, -10.2, 0, 1.35, -16.5], [8.2, 0, 1.7, -19.6, 0, 1.15, -25],
+  [8.9, 0, 1.4, -22.6, 0, 0.92, -25.2], [9.15, 0, 1.44, -22.65, 0, 0.9, -25.1], [9.9, 0, 3.75, -24, 0, 0.76, -24.62], [10.4, 0, 3.7, -24.02, 0, 0.76, -24.62], [11.3, 1.5, 10, -12, 0.4, 0.8, -19],
   [12.5, 4.5, 10.5, 21, 0.4, -2.4, -2], [12.8, 4.4, 10.3, 20.6, 0.4, -2.4, -2],
 ];
 function path(keys: Key[]) {
@@ -219,7 +220,7 @@ export async function createCafe(canvas: HTMLCanvasElement, opts: { plates: stri
   const label = document.createElement("canvas"); label.width = 1024; label.height = 200;
   const labelTex = new THREE.CanvasTexture(label); labelTex.colorSpace = THREE.SRGBColorSpace; labelTex.anisotropy = 8;
   const tag = put(new THREE.PlaneGeometry(1.15, 0.225), new THREE.MeshBasicMaterial({ map: labelTex, transparent: true }), TX, TY + 0.006, TZ); tag.rotation.x = -Math.PI / 2;
-  const setTable = (n: string) => { const c = label.getContext("2d")!; c.clearRect(0, 0, 1024, 200); c.font = font(150); c.textAlign = "center"; c.textBaseline = "middle"; c.fillStyle = "rgba(255,214,150,.55)"; c.fillText(`Table ${n}`, 512, 105); c.fillStyle = "#2a1208"; c.fillText(`Table ${n}`, 512, 100); labelTex.needsUpdate = true; };
+  const setTable = (n: string) => { if (!n) { label.getContext("2d")!.clearRect(0, 0, 1024, 200); labelTex.needsUpdate = true; return; } const c = label.getContext("2d")!; c.clearRect(0, 0, 1024, 200); c.font = font(150); c.textAlign = "center"; c.textBaseline = "middle"; c.fillStyle = "rgba(255,214,150,.55)"; c.fillText(`Table ${n}`, 512, 105); c.fillStyle = "#2a1208"; c.fillText(`Table ${n}`, 512, 100); labelTex.needsUpdate = true; };
   setTable(opts.table);
   const shadowTex = canvasTexture(128, 128, (c) => { const g = c.createRadialGradient(64, 64, 30, 64, 64, 64); g.addColorStop(0, "rgba(20,8,2,.6)"); g.addColorStop(1, "rgba(20,8,2,0)"); c.fillStyle = g; c.fillRect(0, 0, 128, 128); });
   const plates = plateTex.map((t, i) => {
@@ -266,7 +267,7 @@ export async function createCafe(canvas: HTMLCanvasElement, opts: { plates: stri
   const render = (t: number, clock: number) => {
     const p = cam(t);
     // A little handheld drift, gone while you read the table.
-    const drift = t > 8.6 && t < 10.6 ? 0 : 0.035;
+    const drift = t > 9.6 && t < 10.6 ? 0 : 0.035;
     camera.position.set(p[0] + Math.sin(clock * 0.5) * drift, p[1] + Math.sin(clock * 0.7) * drift * 0.6, p[2]);
     camera.lookAt(look.set(p[3], p[4], p[5]));
     const open = ease((t - 0.35) / 1.6); doors[0].rotation.y = open * 1.75; doors[1].rotation.y = -open * 1.75;

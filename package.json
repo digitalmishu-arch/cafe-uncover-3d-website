@@ -10,7 +10,8 @@
     "build": "next build",
     "preview": "node scripts/serve.mjs",
     "typecheck": "tsc --noEmit",
-    "qa": "node scripts/qa.mjs"
+    "qa": "node scripts/qa.mjs",
+    "frames": "node scripts/film-frames.mjs"
   },
   "dependencies": {
     "@fontsource-variable/figtree": "^6.0.0",
